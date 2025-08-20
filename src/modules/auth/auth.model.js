@@ -1,4 +1,5 @@
 import dbconn from "../../config/dbconexion.js";
+// implementa la configuracion con el algoritmo blowFish mas varios giros en la encriptacion SALT  
 import bcrypt from "bcryptjs";
 
 export async function getUsersDB() {
@@ -66,7 +67,7 @@ export async function authUserDB(userData) {
   if (consultaRegistro.length > 0) {
     const siCoincide = bcrypt.compareSync(
       password,
-      consultaRegistro.user_password
+      consultaRegistro[0].user_password
     );
     console.log(siCoincide);
     if (siCoincide) {
