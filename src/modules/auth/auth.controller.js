@@ -5,6 +5,7 @@ import {
   updateUserDB,
   deleteUserDB,
   authUserDB,
+  updateImgDB,
 } from "./auth.model.js";
 
 import { generarToken } from "../helpers/administrarToken.js";
@@ -137,10 +138,53 @@ export async function authUser(req, res) {
 
 export async function subirImagen(req, res) {
   
-  console.log(req.files);
+  // tratamiento del archivo subido a la api 
 
-  res.send({
-    files: req.files
-  })
+  if(!req.file && !req.files){
+
+    return res.status(404).send({
+      status: "Error",
+      message: "peticion es invaldia",
+    });
+
+  }
+
+  // validamos la extension de archivo
+
+  let archivo = req.file.originalname;
+  let archivoSeparado = archivo.split(".");
+  let extension = archivoSeparado[1];
+
+  // comprobamos extension y actualizamos la DATABASE
+
+  if(extension !== "png" && extension !== "jpg" && extension !== "PNG" && extension !== "JPG"){
+
+    return res.status(400).send({
+      status: "Error",
+      message: "El formato de la imagen no es valida"
+
+    });
+
+  }else{
+    // recibimos el parametro del id 
+
+    let userID = req.params.id;
+
+    // recibimos la rutade la imagen 
+
+    let rutaImagen = req.file.filename;
+
+    // actualizamos en la base de datos 
+
+    let resultado = await  updateImgDB(rutaImagen, userID);
+
+    //enviamos mensajes
+
+    return res.status(200).send({
+      status: "Ok",
+      message: resultado,
+
+    });
+  }
 
 }
